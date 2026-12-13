@@ -333,7 +333,7 @@ export default function NewOfferingFromCustomPage() {
           <button
             onClick={() => {
               if (setStep) setStep(6);
-              router.push("/dashboard/initial-setup?step=6");
+              router.push("/initial-setup?step=6");
             }}
             disabled={clientOfferings.length === 0}
             className={`px-6 py-2.5 rounded-xl font-medium text-sm transition-all shadow-md ${

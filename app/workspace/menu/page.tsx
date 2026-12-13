@@ -54,7 +54,7 @@ export default function MenuPage({
       setShowSelector(false);
 
       // 👇 notificar al resto de la app
-      window.dispatchEvent(new Event("barbershop-changed"));
+      window.dispatchEvent(new Event("establishment-changed"));
       //   router.refresh();
     } catch (err) {
       console.error("Error cambiando barbería activa", err);

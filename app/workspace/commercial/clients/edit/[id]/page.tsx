@@ -47,7 +47,7 @@ export default function EditClientPage() {
       email,
       phone,
     });
-    router.push("/dashboard/clientes");
+    router.push("/workspace/commercial/clients");
   };
 
   if (loading) {
