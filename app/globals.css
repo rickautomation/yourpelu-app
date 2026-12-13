@@ -1,12 +1,21 @@
 /* globals.css */
-@import "tailwindcss/preflight";   /* antes era @tailwind base */
-@import "tailwindcss/theme";       /* antes era @tailwind components */
-@import "tailwindcss/utilities";   /* antes era @tailwind utilities */
+@import "tailwindcss/preflight";
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
+@import "swiper/css";
+@import "swiper/css/navigation";
+@import "swiper/css/pagination";
 
-/* tus estilos personalizados */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,7 +31,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ejemplo de clase custom */
+/* Paleta oficial YourPelu */
 .bg-brandBlue {
   background-color: #1b1b45;
 }
@@ -56,32 +65,7 @@ body {
 }
 
 .border-ligthBrandBlue {
-  color: #3d3d6e
-}
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  border-color: #3d3d6e;
 }
 
 @keyframes fadeIn {
@@ -112,34 +96,34 @@ body {
 }
 
 .react-datepicker {
-  background-color: #1f2937; /* bg-gray-800 */
-  border: 1px solid #374151; /* border-gray-700 */
+  background-color: #1f2937;
+  border: 1px solid #374151;
   color: #fff;
   border-radius: 0.5rem;
 }
 
 .react-datepicker__header {
-  background-color: #111827; /* bg-gray-900 */
+  background-color: #111827;
   border-bottom: 1px solid #374151;
 }
 
 .react-datepicker__current-month {
-  color: #a78bfa; /* purple-400 */
+  color: #a78bfa;
 }
 
 .react-datepicker__day-name,
 .react-datepicker__day {
-  color: #d1d5db; /* gray-300 */
+  color: #d1d5db;
 }
 
 .react-datepicker__day--selected,
 .react-datepicker__day--keyboard-selected {
-  background-color: #7c3aed; /* purple-600 */
+  background-color: #7c3aed;
   color: #fff;
 }
 
 .react-datepicker__day:hover {
-  background-color: #4c1d95; /* purple-900 */
+  background-color: #4c1d95;
   color: #fff;
 }
 
@@ -230,8 +214,3 @@ body {
 .custom-calendar-container .react-calendar__month-view__days__day--neighboringMonth {
   color: #4b5563 !important;
 }
-
-@import "swiper/css";
-@import "swiper/css/navigation";
-@import "swiper/css/pagination";
-
