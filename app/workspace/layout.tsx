@@ -1,18 +1,15 @@
 "use client";
 
-import WorkspaceNavBar from "./components/WorkspaceNavBar"
+import WorkspaceNavBar from "./components/WorkspaceNavBar";
 import BottomNavWorkspace from "./components/BottomNavWorkspace";
 import MenuPage from "./menu/page";
 import { useState, useMemo } from "react";
+import { AuthProvider } from "../context/AuthContext";
 import { useSecureAuth } from "../hooks/useSecureAuth";
 import { EstablishmentProvider } from "../context/EstablishmentContext";
 
-export default function WorkspaceLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { user, loading, router } = useSecureAuth();
+function WorkspaceShell({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useSecureAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const sessionId = useMemo(() => {
@@ -23,7 +20,7 @@ export default function WorkspaceLayout({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-screen bg-brandBlue">
         <div className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
@@ -54,12 +51,23 @@ export default function WorkspaceLayout({
           <main className="relative z-20 pb-16">{children}</main>
         </div>
 
-        {/* 👇 ahora usamos el BottomNavWorkspace nuevo */}
         <BottomNavWorkspace
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           setSidebarOpen={setSidebarOpen}
         />
       </div>
     </EstablishmentProvider>
+  );
+}
+
+export default function WorkspaceLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AuthProvider>
+      <WorkspaceShell>{children}</WorkspaceShell>
+    </AuthProvider>
   );
 }
