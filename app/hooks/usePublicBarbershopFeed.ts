@@ -51,6 +51,8 @@ type Establishment = {
   name: string;
   address?: string;
   phoneNumber?: string;
+  bookingEnabled?: boolean;
+  schedules?: Schedule[];
   profile?: ProfileData;
   staff?: Staff[];
 };
