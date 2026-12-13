@@ -8,43 +8,40 @@ export default function UserStaffPage() {
   const router = useRouter();
 
   return (
-    <div className="text-white p-6">
-      <h1 className="text-3xl font-bold mb-6">Panel Staff</h1>
-      <p className="mb-8 text-gray-300">
-        Bienvenido al panel de Staff. Desde aquí podés gestionar tus turnos y
-        productos asociados al establecimiento.
-      </p>
+    <div className="px-4 py-2 max-w-4xl mx-auto space-y-4 animate-slideIn text-white">
+      <div className="text-center py-2">
+        <h1 className="text-2xl font-bold text-white tracking-tight">
+          Panel <span className="text-pink-400">Staff</span>
+        </h1>
+        <p className="text-sm text-gray-300 mt-1">
+          Gestioná tus turnos y revisá tus finanzas en el establecimiento.
+        </p>
+      </div>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-2 gap-2 w-full">
         {/* Turnos */}
-        <div className="bg-luminiBrandBlue p-6 rounded-md flex flex-col items-center">
-          <RiBriefcase2Line className="w-12 h-12 mb-3" />
-          <h2 className="text-xl font-semibold mb-2">Turnos</h2>
-          <p className="text-gray-200 text-center mb-4">
-            Visualizá y administrá los turnos asignados.
+        <button
+          onClick={() => router.push("/workspace/user-staff/appointments")}
+          className="flex flex-col items-center justify-center p-4 bg-luminiBrandBlue hover:bg-pink-600/10 border border-pink-600/30 hover:border-pink-500 rounded-2xl h-36 transition-all duration-200 shadow-lg group"
+        >
+          <RiBriefcase2Line className="w-10 h-10 text-pink-400 group-hover:scale-110 transition-transform duration-200" />
+          <h2 className="text-base font-semibold text-white mt-2">Turnos</h2>
+          <p className="text-xs text-gray-300 text-center mt-1">
+            Administrá tus turnos asignados.
           </p>
-          <button
-            onClick={() => router.push("/workspace/user-staff/appointments")}
-            className="px-4 py-2 rounded bg-pink-400 hover:bg-pink-500 transition-colors"
-          >
-            Ir a Turnos
-          </button>
-        </div>
+        </button>
 
-        {/* Productos */}
-        <div className="bg-luminiBrandBlue p-6 rounded-md flex flex-col items-center">
-          <MdAttachMoney className="w-12 h-12 mb-3" />
-          <h2 className="text-xl font-semibold mb-2">Productos</h2>
-          <p className="text-gray-200 text-center mb-4">
-            Gestioná los productos disponibles para la venta.
+        {/* Finanzas */}
+        <button
+          onClick={() => router.push("/workspace/user-staff/finance")}
+          className="flex flex-col items-center justify-center p-4 bg-luminiBrandBlue hover:bg-pink-600/10 border border-pink-600/30 hover:border-pink-500 rounded-2xl h-36 transition-all duration-200 shadow-lg group"
+        >
+          <MdAttachMoney className="w-10 h-10 text-pink-400 group-hover:scale-110 transition-transform duration-200" />
+          <h2 className="text-base font-semibold text-white mt-2">Finanzas</h2>
+          <p className="text-xs text-gray-300 text-center mt-1">
+            Consultá tus ingresos y comisiones.
           </p>
-          <button
-            onClick={() => router.push("/workspace/user-staff/products")}
-            className="px-4 py-2 rounded bg-pink-400 hover:bg-pink-500 transition-colors"
-          >
-            Ir a Productos
-          </button>
-        </div>
+        </button>
       </div>
     </div>
   );

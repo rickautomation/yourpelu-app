@@ -16,10 +16,15 @@ import { LuChartNoAxesCombined } from "react-icons/lu";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+interface BottomNavWorkspaceProps {
+  onToggleSidebar: () => void;
+  setSidebarOpen: (open: boolean) => void;
+}
+
 export default function BottomNavWorkspace({
   onToggleSidebar,
   setSidebarOpen,
-}: any) {
+}: BottomNavWorkspaceProps) {
   const { user, logout } = useSecureAuth();
   const { profile } = useUserProfile(user?.id);
   

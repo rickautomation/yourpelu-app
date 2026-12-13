@@ -44,7 +44,7 @@ export default function RootLayout({
           name="apple-mobile-web-app-status-bar-style"
           content="black-translucent"
         />
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+        <link rel="apple-touch-icon" href="/Your192.png" />
       </head>
       <body
         className={`${lexendDeca.className} ${geistSans.variable} ${geistMono.variable} antialiased h-full w-full overflow-x-hidden bg-darkBrandBlue`}

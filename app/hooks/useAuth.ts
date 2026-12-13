@@ -1,109 +1,82 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import {
+  useOptionalAuthContext,
+  type AuthUser,
+} from "../context/AuthContext";
 import { apiGet } from "../lib/apiGet";
 import { apiPost } from "../lib/apiPost";
 
-interface UserProfile {
-  id: string;
-  avatarUrl?: string;
-  bio?: string;
-  birthDate?: string;
-  address?: string;
-}
-
-interface User {
-  id: string;
-  name: string;
-  lastname: string;
-  phoneNumber: string;
-  email: string;
-  rol: string;
-  userProfile?: UserProfile;
-}
-
-let isRefreshing = false;
-let refreshPromise: Promise<any> | null = null;
-
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const ctx = useOptionalAuthContext();
   const router = useRouter();
 
-  const fetchUser = useCallback(async () => {
+  const [localUser, setLocalUser] = useState<AuthUser | null>(null);
+  const [localLoading, setLocalLoading] = useState(!ctx);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const localFetchUser = useCallback(async () => {
     try {
-      const data = await apiGet<User>("/auth/me");
-      setUser(data);
-      setError(null);
-    } catch (err: any) {
-      try {
-        if (!isRefreshing) {
-          isRefreshing = true;
-          refreshPromise = apiPost<{ ok: boolean }>("/auth/refresh", {}).finally(
-            () => {
-              isRefreshing = false;
-              refreshPromise = null;
-            }
-          );
-        }
-
-        const refreshRes = await refreshPromise;
-
-        if (refreshRes?.ok) {
-          const data = await apiGet<User>("/auth/me");
-          setUser(data);
-          setError(null);
-        } else {
-          setError("No autorizado");
-          setUser(null);
-        }
-      } catch {
-        setError("No autorizado");
-        setUser(null);
-      }
+      const data = await apiGet<AuthUser>("/auth/me");
+      setLocalUser(data);
+      setLocalError(null);
+    } catch {
+      setLocalUser(null);
+      setLocalError("No autorizado");
     } finally {
-      setLoading(false);
+      setLocalLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
+    if (!ctx) {
+      localFetchUser();
+    }
+  }, [ctx, localFetchUser]);
 
-  const logout = async () => {
+  const localLogout = useCallback(async () => {
     try {
       await apiPost("/auth/logout", {});
     } catch (err) {
       console.error("Error en logout", err);
     } finally {
-      setUser(null);
+      setLocalUser(null);
       router.push("/login");
     }
-  };
+  }, [router]);
 
-  const refreshUser = async (updatedUser?: User) => {
-    if (updatedUser) {
-      setUser(updatedUser);
-      setError(null);
-      return;
-    }
-    await fetchUser();
-  };
+  const localRefreshUser = useCallback(
+    async (updatedUser?: AuthUser) => {
+      if (updatedUser) {
+        setLocalUser(updatedUser);
+        setLocalError(null);
+        return;
+      }
+      await localFetchUser();
+    },
+    [localFetchUser],
+  );
 
-  const isAuthenticated = !!user && !error;
-  const isUnauthorized = !!error && !user;
+  if (ctx) {
+    return {
+      ...ctx,
+      router,
+    };
+  }
 
   return {
-    user,
-    loading,
-    error,
-    isAuthenticated,
-    isUnauthorized,
-    fetchUser,
-    refreshUser,
-    logout,
+    user: localUser,
+    loading: localLoading,
+    error: localError,
+    isAuthenticated: !!localUser && !localError,
+    isUnauthorized: !!localError && !localUser,
+    avatarUrl:
+      localUser?.userProfile?.avatarUrl || localUser?.avatarUrl || null,
+    fetchUser: localFetchUser,
+    refreshUser: localRefreshUser,
+    logout: localLogout,
     router,
   };
 }

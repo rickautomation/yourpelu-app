@@ -17,43 +17,43 @@ export default function FinanceMenu() {
   return (
     <div className="grid grid-cols-2 gap-2 py-4 w-full">
       <button
-        onClick={() => goTo("/dashboard/finance/staff")}
-        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-gray-700 border border-gray-600 rounded-md w-full h-32"
+        onClick={() => goTo("/workspace/finance/staff")}
+        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-pink-600/10 border border-pink-600/30 hover:border-pink-500 rounded-2xl w-full h-32 transition-all duration-200 shadow-lg"
       >
-        <FaHandHoldingUsd className="w-12 h-12" />
-        <p className="text-lg font-bold">Ingresos Staff</p>
+        <FaHandHoldingUsd className="w-10 h-10 text-pink-400" />
+        <p className="text-base font-semibold text-white mt-2">Ingresos Staff</p>
       </button>
 
       <button
-        onClick={() => goTo("/dashboard/finance/insumos")}
-        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-gray-700 border border-gray-600 rounded-md w-full h-32"
+        onClick={() => goTo("/workspace/finance/supplies")}
+        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-pink-600/10 border border-pink-600/30 hover:border-pink-500 rounded-2xl w-full h-32 transition-all duration-200 shadow-lg"
       >
-        <FaBoxOpen className="w-12 h-12" />
-        <p className="text-lg font-bold">Insumos</p>
+        <FaBoxOpen className="w-10 h-10 text-pink-400" />
+        <p className="text-base font-semibold text-white mt-2">Insumos</p>
       </button>
 
       <button
-        onClick={() => goTo("/dashboard/finance/productos")}
-        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-gray-700 border border-gray-600 rounded-md w-full h-32"
+        onClick={() => goTo("/workspace/finance/products")}
+        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-pink-600/10 border border-pink-600/30 hover:border-pink-500 rounded-2xl w-full h-32 transition-all duration-200 shadow-lg"
       >
-        <FaShoppingBag className="w-12 h-12" />
-        <p className="text-lg font-bold">Productos</p>
+        <FaShoppingBag className="w-10 h-10 text-pink-400" />
+        <p className="text-base font-semibold text-white mt-2">Productos</p>
       </button>
 
       <button
-        onClick={() => goTo("/dashboard/finance/servicios-basicos")}
-        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-gray-700 border border-gray-600 rounded-md w-full h-32"
+        onClick={() => goTo("/workspace/finance/basic-services")}
+        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-pink-600/10 border border-pink-600/30 hover:border-pink-500 rounded-2xl w-full h-32 transition-all duration-200 shadow-lg"
       >
-        <MdOutlineElectricBolt className="w-12 h-12" />
-        <p className="text-lg font-bold">Servicios básicos</p>
+        <MdOutlineElectricBolt className="w-10 h-10 text-pink-400" />
+        <p className="text-base font-semibold text-white mt-2">Servicios básicos</p>
       </button>
 
       <button
-        onClick={() => goTo("/dashboard/finance/balance")}
-        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-gray-700 border border-gray-600 rounded-md w-full h-32 col-span-2"
+        onClick={() => goTo("/workspace/finance/balance")}
+        className="flex flex-col items-center justify-center px-2 py-6 bg-luminiBrandBlue hover:bg-pink-600/10 border border-pink-600/30 hover:border-pink-500 rounded-2xl w-full h-32 col-span-2 transition-all duration-200 shadow-lg"
       >
-        <MdBalance className="w-12 h-12" />
-        <p className="text-lg font-bold">Balance</p>
+        <MdBalance className="w-10 h-10 text-pink-400" />
+        <p className="text-base font-semibold text-white mt-2">Balance</p>
       </button>
     </div>
   );

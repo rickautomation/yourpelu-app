@@ -78,7 +78,7 @@ const EstablishmentCreationForm: React.FC<StepTwoProps> = ({
       });
 
       setActiveEstablishment(establishment);
-      window.dispatchEvent(new Event("barbershop-changed"));
+      window.dispatchEvent(new Event("establishment-changed"));
       router.refresh();
 
       setShowPopup(true);

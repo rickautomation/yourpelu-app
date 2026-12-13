@@ -1,21 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "../../lib/useAuth";
-import { useSecureAuth } from "@/app/hooks/useSecureAuth"; // 👈 Hook para obtener el rol del usuario
+import { useAuth } from "@/app/hooks/useAuth";
 import { useState, useRef, useEffect } from "react";
 import { apiPost } from "../../lib/apiPost";
 import Image from "next/image";
 import { useEstablishment } from "@/app/context/EstablishmentContext";
 import { useRouter } from "next/navigation";
-
-export interface Establishment {
-  id: string;
-  slug: string;
-  name: string;
-  phoneNumber?: string;
-  address?: string;
-}
+import type { Establishment } from "@/app/hooks/useUserEstablishment";
 
 export default function Navbar({
   onToggleSidebar,
@@ -30,20 +22,17 @@ export default function Navbar({
 }) {
   const { establishments, activeEstablishment, setActiveEstablishment } =
     useEstablishment();
-  const { isAuthenticated } = useAuth();
-  const { user } = useSecureAuth(); // 👈 Obtenemos la información del usuario
-  
+  const { user, isAuthenticated } = useAuth();
+
   const [showSelector, setShowSelector] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const router = useRouter();
 
-  console.log("actiie: ", activeEstablishment)
-
-  // Ruta dinámicas según el rol
+  // Ruta dinámica según el rol
   const logoHref = user?.rol === "staff" ? "/workspace/user-staff" : "/workspace";
 
-  const handleSelectEstablishment = async (shop: any) => {
+  const handleSelectEstablishment = async (shop: Establishment) => {
     try {
       await apiPost("/current-establishments/set", {
         userId,
@@ -53,7 +42,7 @@ export default function Navbar({
 
       setActiveEstablishment(shop);
       setShowSelector(false);
-      window.dispatchEvent(new Event("barbershop-changed"));
+      window.dispatchEvent(new Event("establishment-changed"));
       router.refresh(); 
     } catch (err) {
       console.error("Error cambiando barbería activa", err);

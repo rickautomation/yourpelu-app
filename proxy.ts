@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+function decodeJwtPayload(token: string): { rol?: string; exp?: number } | null {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+
+  const base64Url = parts[1];
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+  return JSON.parse(atob(padded));
+}
+
 // Función auxiliar para manejar la renovación del token
 async function handleTokenRefresh(request: NextRequest) {
   const refresh = request.cookies.get("refresh_token")?.value;
@@ -20,9 +30,15 @@ async function handleTokenRefresh(request: NextRequest) {
       // Redirigimos a la misma URL para que la request se vuelva a ejecutar
       // con las nuevas cookies ya establecidas en el cliente.
       const response = NextResponse.redirect(request.url);
-      const setCookieHeader = resp.headers.get("set-cookie");
-      if (setCookieHeader) {
-        response.headers.set("set-cookie", setCookieHeader);
+      const setCookies =
+        typeof resp.headers.getSetCookie === "function"
+          ? resp.headers.getSetCookie()
+          : resp.headers.get("set-cookie")
+            ? [resp.headers.get("set-cookie") as string]
+            : [];
+
+      for (const cookie of setCookies) {
+        response.headers.append("set-cookie", cookie);
       }
       return response;
     }
@@ -45,8 +61,11 @@ export async function proxy(request: NextRequest) {
     }
 
     try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      const role = payload?.rol;
+      const payload = decodeJwtPayload(token);
+      if (!payload || (payload.exp && payload.exp * 1000 < Date.now())) {
+        return await handleTokenRefresh(request);
+      }
+      const role = payload.rol;
 
       switch (role) {
         case "user": {
@@ -127,6 +146,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.css$\vert{}.*\\.js$|.*\\.png$\vert{}.*\\.jpg$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.css$|.*\\.js$|.*\\.png$|.*\\.jpg$).*)",
   ],
 };

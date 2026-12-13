@@ -194,7 +194,7 @@ export default function ClientsPage() {
                 </Link>
 
                 <Link
-                  href={`/dashboard/clientes/info/${client.id}`}
+                  href={`/workspace/commercial/clients/info/${client.id}`}
                   className="flex-1 bg-pink-600 hover:bg-pink-500 text-white px-3 py-2 rounded-xl transition-all duration-200 text-xs font-semibold text-center shadow-md shadow-pink-600/20"
                 >
                   Ver más
