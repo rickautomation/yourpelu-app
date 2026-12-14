@@ -1,13 +1,14 @@
-"use client"
+"use client";
 
 import { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PwaInstallPrompt } from "../components/PwaInstallPrompt";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-darkBrandBlue">
-      <header className="pt-10">
+    <div className="min-h-dvh flex flex-col bg-darkBrandBlue">
+      <header className="pt-[calc(2.5rem+env(safe-area-inset-top))]">
         <Link href="/">
           <Image
             src="/yourpelu-logo.png"
@@ -18,7 +19,10 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           />
         </Link>
       </header>
-      <main className="flex-1 pb-4">{children}</main>
+      <main className="flex-1 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        {children}
+      </main>
+      <PwaInstallPrompt />
     </div>
   );
 }

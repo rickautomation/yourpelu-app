@@ -64,8 +64,8 @@ export default function MenuPage({
   return (
     <aside
       className={`
-        fixed top-0 left-0 h-full w-full
-        bg-darkBrandBlue px-3 py-4 flex flex-col gap-3
+        fixed top-0 left-0 h-full w-full overflow-y-auto
+        bg-darkBrandBlue px-3 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))] flex flex-col gap-3
         transform transition-transform duration-500 ease-in-out
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
         z-40

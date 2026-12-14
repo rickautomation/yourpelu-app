@@ -8,11 +8,14 @@ import {
   FiUser,
   FiLogOut,
   FiPlusCircle,
+  FiDownload,
 } from "react-icons/fi";
 import { useState, useRef, useEffect } from "react";
 import AddOptionsModal from "./AddOptionsModal";
 import { MdAttachMoney } from "react-icons/md";
 import { LuChartNoAxesCombined } from "react-icons/lu";
+import { usePwaInstall } from "@/app/hooks/usePwaInstall";
+import { IosInstallModal } from "@/app/components/PwaInstallPrompt";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -27,10 +30,24 @@ export default function BottomNavWorkspace({
 }: BottomNavWorkspaceProps) {
   const { user, logout } = useSecureAuth();
   const { profile } = useUserProfile(user?.id);
-  
+  const { isIos, canInstallNatively, canOfferInstall, promptInstall } =
+    usePwaInstall();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showIosGuide, setShowIosGuide] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const handleInstallFromMenu = async () => {
+    setMenuOpen(false);
+    if (canInstallNatively) {
+      await promptInstall();
+      return;
+    }
+    if (isIos) {
+      setShowIosGuide(true);
+    }
+  };
 
   // Rutas dinámicas según el rol del usuario
   const isStaff = user?.rol === "staff";
@@ -58,7 +75,7 @@ export default function BottomNavWorkspace({
   }, [menuOpen]);
 
   return (
-    <nav className="fixed bottom-0 left-0 w-full bg-darkBrandBlue border-t border-gray-700 flex justify-around items-center px-2 py-2 z-50 text-pink-500">
+    <nav className="fixed bottom-0 left-0 w-full bg-darkBrandBlue border-t border-gray-700 flex justify-around items-center pl-[calc(0.5rem+env(safe-area-inset-left))] pr-[calc(0.5rem+env(safe-area-inset-right))] pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] z-50 text-pink-500">
       <button
         onClick={onToggleSidebar}
         className="flex items-center justify-center w-10 h-10 border-4 border-pink-500 rounded-md hover:bg-gray-800 focus:outline-none"
@@ -131,6 +148,15 @@ export default function BottomNavWorkspace({
             >
               <FiUser /> Perfil
             </Link>
+            {canOfferInstall && (
+              <button
+                type="button"
+                onClick={handleInstallFromMenu}
+                className="flex items-center gap-2 w-full text-left p-4 border border-t border-gray-700 hover:bg-gray-700 text-pink-400"
+              >
+                <FiDownload /> Instalar app
+              </button>
+            )}
             <button
               onClick={() => {
                 logout();
@@ -149,6 +175,10 @@ export default function BottomNavWorkspace({
           onClose={() => setShowAddModal(false)}
           setSidebarOpen={setSidebarOpen}
         />
+      )}
+
+      {showIosGuide && (
+        <IosInstallModal onClose={() => setShowIosGuide(false)} />
       )}
     </nav>
   );
