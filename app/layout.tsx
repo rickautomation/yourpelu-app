@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Lexend_Deca } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "./components/ServiceWorkerRegister";
+import { NetworkStatusBanner } from "./components/NetworkStatusBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,11 +21,34 @@ const lexendDeca = Lexend_Deca({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#15153a",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
   title: "YourPelu",
-  description: "Gestión de peluquería",
+  description: "Gestión de peluquerías, barberías y turnos desde tu dispositivo.",
+  applicationName: "YourPelu",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "YourPelu",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   icons: {
-    icon: [{ url: "/Your.png", type: "image/png" }],
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
@@ -34,23 +58,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="min-h-screen overflow-x-hidden bg-brandBlue">
-      <head>
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#1b1b45" />
-        {/* iOS support */}
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta
-          name="apple-mobile-web-app-status-bar-style"
-          content="black-translucent"
-        />
-        <link rel="apple-touch-icon" href="/Your192.png" />
-      </head>
+    <html lang="es" className="min-h-screen overflow-x-hidden bg-darkBrandBlue">
       <body
-        className={`${lexendDeca.className} ${geistSans.variable} ${geistMono.variable} antialiased h-full w-full overflow-x-hidden bg-darkBrandBlue`}
+        className={`${lexendDeca.className} ${geistSans.variable} ${geistMono.variable} antialiased min-h-screen w-full overflow-x-hidden bg-darkBrandBlue text-white`}
       >
         <main className="relative z-20">
-          {children} 
+          <NetworkStatusBanner />
+          {children}
           <ServiceWorkerRegister />
         </main>
       </body>

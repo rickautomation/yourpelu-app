@@ -3,6 +3,7 @@
 import WorkspaceNavBar from "./components/WorkspaceNavBar";
 import BottomNavWorkspace from "./components/BottomNavWorkspace";
 import MenuPage from "./menu/page";
+import { PwaInstallPrompt } from "../components/PwaInstallPrompt";
 import { useState, useMemo } from "react";
 import { AuthProvider } from "../context/AuthContext";
 import { useSecureAuth } from "../hooks/useSecureAuth";
@@ -28,7 +29,7 @@ function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   return (
     <EstablishmentProvider>
-      <div className="min-h-screen flex flex-col bg-brandBlue text-white relative px-1">
+      <div className="min-h-dvh flex flex-col bg-brandBlue text-white relative px-1">
         {!sidebarOpen && (
           <WorkspaceNavBar
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
@@ -48,8 +49,12 @@ function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
           <MenuPage setSidebarOpen={setSidebarOpen} sidebarOpen={sidebarOpen} />
 
-          <main className="relative z-20 pb-16">{children}</main>
+          <main className="relative z-20 pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+            {children}
+          </main>
         </div>
+
+        {!sidebarOpen && <PwaInstallPrompt aboveBottomNav />}
 
         <BottomNavWorkspace
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
