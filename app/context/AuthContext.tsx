@@ -11,6 +11,12 @@ import {
 } from "react";
 import { apiGet } from "../lib/apiGet";
 import { apiPost } from "../lib/apiPost";
+import {
+  identifyUser,
+  POSTHOG_EVENTS,
+  resetAnalytics,
+  trackEvent,
+} from "../lib/analytics";
 
 export interface AuthUserProfile {
   id: string;
@@ -67,6 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetchUser();
   }, [fetchUser]);
 
+  useEffect(() => {
+    if (user) {
+      identifyUser(user);
+    }
+  }, [user]);
+
   const refreshUser = useCallback(
     async (updatedUser?: AuthUser) => {
       if (updatedUser) {
@@ -80,6 +92,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    trackEvent(POSTHOG_EVENTS.USER_LOGGED_OUT, {
+      user_role: user?.rol,
+    });
+    resetAnalytics();
+
     try {
       await apiPost("/auth/logout", {});
     } catch (err) {
@@ -99,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         window.location.href = "/login";
       }
     }
-  }, []);
+  }, [user?.rol]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

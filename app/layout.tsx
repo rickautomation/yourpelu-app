@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Lexend_Deca } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "./components/ServiceWorkerRegister";
 import { NetworkStatusBanner } from "./components/NetworkStatusBanner";
+import { PostHogProvider } from "./components/PostHogProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -62,11 +63,13 @@ export default function RootLayout({
       <body
         className={`${lexendDeca.className} ${geistSans.variable} ${geistMono.variable} antialiased min-h-screen w-full overflow-x-hidden bg-darkBrandBlue text-white`}
       >
-        <main className="relative z-20">
-          <NetworkStatusBanner />
-          {children}
-          <ServiceWorkerRegister />
-        </main>
+        <PostHogProvider>
+          <main className="relative z-20">
+            <NetworkStatusBanner />
+            {children}
+            <ServiceWorkerRegister />
+          </main>
+        </PostHogProvider>
       </body>
     </html>
   );

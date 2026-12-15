@@ -5,6 +5,7 @@ import { apiGet } from "@/app/lib/apiGet";
 import { apiPost } from "@/app/lib/apiPost";
 import { apiUpdate } from "../lib/apiUpdate";
 import { apiDelete } from "@/app/lib/apiDelete";
+import { POSTHOG_EVENTS, trackEvent } from "@/app/lib/analytics";
 
 type ProductSaleItem = {
   id: string;
@@ -55,6 +56,20 @@ export function useProductSales(establishmentId?: string) {
   }) => {
     try {
       await apiPost(`/product-sales`, dto);
+      const totalQuantity = dto.items.reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      );
+      const totalAmount = dto.items.reduce(
+        (sum, item) => sum + item.quantity * item.unitPrice,
+        0,
+      );
+      trackEvent(POSTHOG_EVENTS.PRODUCT_SALE_CREATED, {
+        establishment_id: dto.establishmentId,
+        items_count: dto.items.length,
+        total_quantity: totalQuantity,
+        total_amount: totalAmount,
+      });
       await fetchSales(); // refrescar lista
     } catch (err: any) {
       setError(err.message);

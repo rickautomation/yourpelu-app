@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiGet } from "@/app/lib/apiGet";
 import { apiPatch } from "@/app/lib/apiPatch";
+import { POSTHOG_EVENTS, trackEvent } from "@/app/lib/analytics";
 import type { Appointment, AppointmentStatus } from "@/types/appointment";
 
 export function getAppointmentStatus(a: Appointment): AppointmentStatus {
@@ -75,9 +76,15 @@ export function useAppointments(establishmentId?: string) {
       await apiPatch<Appointment>(`/appointments/${appointmentId}/accept`, {
         accepted,
       });
+      trackEvent(POSTHOG_EVENTS.APPOINTMENT_DECIDED, {
+        appointment_id: appointmentId,
+        establishment_id: establishmentId,
+        accepted,
+        decision: accepted ? "confirmed" : "rejected",
+      });
       await fetchAppointments();
     },
-    [fetchAppointments],
+    [establishmentId, fetchAppointments],
   );
 
   return {
