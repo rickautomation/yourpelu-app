@@ -5,6 +5,7 @@ import { apiGet } from "../lib/apiGet";
 import { apiPost } from "../lib/apiPost";
 import { apiPatch } from "../lib/apiPatch";
 import { apiDelete } from "../lib/apiDelete";
+import { POSTHOG_EVENTS, trackEvent } from "../lib/analytics";
 
 export type CreateOfferingDto = {
   price: number;
@@ -59,6 +60,12 @@ export function useOfferingsCrud() {
     setError(null);
     try {
       const offering = await apiPost<Offering>("/offerings", dto);
+      trackEvent(POSTHOG_EVENTS.OFFERING_CREATED, {
+        offering_id: offering.id,
+        establishment_id: dto.establishmentId ?? undefined,
+        price: dto.price,
+        has_client: Boolean(dto.clientId),
+      });
       setOfferings((prev) => [offering, ...prev]);
       return offering;
     } catch (err: any) {

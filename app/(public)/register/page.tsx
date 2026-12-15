@@ -3,6 +3,7 @@
 import { View } from "@/app/types";
 import { useState } from "react";
 import { apiPost } from "../../lib/apiPost";
+import { POSTHOG_EVENTS, trackEvent } from "../../lib/analytics";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -47,6 +48,7 @@ export default function RegisterPage({ setView }: Props) {
       const data = await apiPost<{ ok: boolean }>("/auth/register", payload);
 
       if (data.ok) {
+        trackEvent(POSTHOG_EVENTS.USER_REGISTERED);
         setMessage({ text: "¡Registro exitoso! Redirigiendo...", isError: false });
         setTimeout(() => {
           router.push("/workspace");

@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState, use } from "react";
 import { usePublicBarbershopFeed } from "@/app/hooks/usePublicBarbershopFeed";
 import { apiGet } from "@/app/lib/apiGet";
 import { apiPost } from "@/app/lib/apiPost";
+import { POSTHOG_EVENTS, trackEvent } from "@/app/lib/analytics";
 import {
   FaCalendarAlt,
   FaClock,
@@ -264,6 +265,13 @@ export default function PublicBookingPage({
       };
 
       await apiPost("/public-data/appointments", body);
+
+      trackEvent(POSTHOG_EVENTS.PUBLIC_BOOKING_CREATED, {
+        establishment_id: establishment.id,
+        establishment_slug: slug,
+        staff_id: staffId,
+        slot: selectedSlot,
+      });
 
       const selectedStaff = staff.find((s) => s.id === staffId);
       setConfirmedBooking({

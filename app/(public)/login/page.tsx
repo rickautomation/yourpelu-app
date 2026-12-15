@@ -3,6 +3,7 @@
 import { View } from "@/app/types";
 import { useState } from "react";
 import { apiPost } from "@/app/lib/apiPost";
+import { POSTHOG_EVENTS, trackEvent } from "@/app/lib/analytics";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FaLock, FaUser, FaSignInAlt, FaSpinner, FaCut } from "react-icons/fa";
@@ -32,6 +33,9 @@ export default function LoginPage({ setView }: Props) {
       });
 
       if (data.ok) {
+        trackEvent(POSTHOG_EVENTS.USER_LOGGED_IN, {
+          method: form.identifier.includes("@") ? "email" : "phone",
+        });
         setMessage({
           text: "¡Ingreso exitoso! Redirigiendo...",
           isError: false,
