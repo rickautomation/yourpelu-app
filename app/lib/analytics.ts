@@ -11,6 +11,13 @@ export const POSTHOG_EVENTS = {
   OFFERING_CREATED: "offering_created",
   PRODUCT_SALE_CREATED: "product_sale_created",
   ESTABLISHMENT_SELECTED: "establishment_selected",
+  SETUP_STEP_VIEWED: "setup_step_viewed",
+  SETUP_STEP_COMPLETED: "setup_step_completed",
+  SETUP_COMPLETED: "setup_completed",
+  PWA_INSTALL_PROMPT_AVAILABLE: "pwa_install_prompt_available",
+  PWA_INSTALL_PROMPT_RESULT: "pwa_install_prompt_result",
+  PWA_INSTALLED: "pwa_installed",
+  PWA_INSTALL_BANNER_DISMISSED: "pwa_install_banner_dismissed",
 } as const;
 
 export type PostHogEventName =
@@ -21,7 +28,22 @@ export type AnalyticsProperties = Record<
   string | number | boolean | null | undefined
 >;
 
+interface NavigatorWithStandalone extends Navigator {
+  standalone?: boolean;
+}
+
 let isInitialized = false;
+
+function detectPwaDisplayMode(): "standalone" | "browser" {
+  if (typeof window === "undefined") return "browser";
+  const mediaStandalone = window.matchMedia(
+    "(display-mode: standalone)",
+  ).matches;
+  const iosStandalone = Boolean(
+    (window.navigator as NavigatorWithStandalone).standalone,
+  );
+  return mediaStandalone || iosStandalone ? "standalone" : "browser";
+}
 
 export function initPostHog(): boolean {
   if (typeof window === "undefined") return false;
@@ -39,6 +61,16 @@ export function initPostHog(): boolean {
     capture_pageview: false,
     capture_pageleave: true,
     autocapture: false,
+    capture_exceptions: true,
+    disable_session_recording: false,
+    session_recording: {
+      maskAllInputs: true,
+      maskTextSelector: "[data-ph-mask]",
+    },
+  });
+
+  posthog.register({
+    pwa_display_mode: detectPwaDisplayMode(),
   });
 
   isInitialized = true;
@@ -55,6 +87,19 @@ export function trackEvent(
 ): void {
   if (!isPostHogReady()) return;
   posthog.capture(eventName, properties);
+}
+
+export function captureException(
+  error: unknown,
+  properties?: AnalyticsProperties,
+): void {
+  if (!isPostHogReady()) return;
+  posthog.captureException(error, properties);
+}
+
+export function isFeatureEnabled(flagKey: string): boolean {
+  if (!isPostHogReady()) return false;
+  return Boolean(posthog.isFeatureEnabled(flagKey));
 }
 
 export function identifyUser(user: {
