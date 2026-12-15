@@ -1,4 +1,4 @@
-const CACHE_NAME = "yourpelu-cache-v14";
+const CACHE_NAME = "yourpelu-cache-v15";
 const OFFLINE_URL = "/offline";
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
