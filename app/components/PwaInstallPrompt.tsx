@@ -31,7 +31,7 @@ export function IosInstallModal({ onClose }: IosInstallModalProps) {
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <Image
-              src="/icons/icon-192.png"
+              src="/icons/icon-maskable-192.png"
               alt="YourPelu"
               width={44}
               height={44}
@@ -148,7 +148,7 @@ export function PwaInstallPrompt({
         >
           <div className="flex items-center gap-3 rounded-2xl bg-exposeBrandBlue/95 backdrop-blur-md border border-pink-500/40 p-3 shadow-2xl">
             <Image
-              src="/icons/icon-192.png"
+              src="/icons/icon-maskable-192.png"
               alt="YourPelu"
               width={44}
               height={44}
