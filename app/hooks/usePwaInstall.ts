@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { POSTHOG_EVENTS, trackEvent } from "@/app/lib/analytics";
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -95,11 +96,15 @@ export function usePwaInstall() {
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
+      trackEvent(POSTHOG_EVENTS.PWA_INSTALL_PROMPT_AVAILABLE, {
+        platform: "chromium",
+      });
     };
 
     const handleAppInstalled = () => {
       setDeferredPrompt(null);
       setInstalledNow(true);
+      trackEvent(POSTHOG_EVENTS.PWA_INSTALLED);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -121,6 +126,7 @@ export function usePwaInstall() {
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
+    trackEvent(POSTHOG_EVENTS.PWA_INSTALL_PROMPT_RESULT, { outcome });
     if (outcome === "accepted") {
       setInstalledNow(true);
     }
@@ -128,13 +134,16 @@ export function usePwaInstall() {
   }, [deferredPrompt]);
 
   const dismissBanner = useCallback(() => {
+    trackEvent(POSTHOG_EVENTS.PWA_INSTALL_BANNER_DISMISSED, {
+      is_ios: isIos,
+    });
     try {
       window.localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now()));
     } catch {
       // Ignorar si storage no está disponible
     }
     window.dispatchEvent(new Event(DISMISS_EVENT));
-  }, []);
+  }, [isIos]);
 
   const isStandalone = mediaStandalone || installedNow;
   const canInstallNatively = Boolean(deferredPrompt);

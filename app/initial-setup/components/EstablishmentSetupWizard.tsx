@@ -1,8 +1,9 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { WizardProvider } from "@/app/context/WizardContext";
 import { useRouter, useSearchParams } from "next/navigation";
+import { POSTHOG_EVENTS, trackEvent } from "@/app/lib/analytics";
 import SelectEstablishmentType from "./common/SelectEstablishmentType";
 import EstablishmentCreationForm from "./common/EstablishmentCreationForm";
 import ActsStaffToggle from "./common/ActsStaffToggle";
@@ -13,6 +14,20 @@ import SchedulesSetup from "./common/SchedulesSetup";
 import SchedulesConfirm from "./common/SchedulesConfirm";
 import FinalStep from "./common/FinalStep";
 import TimeRangesConfirm from "./common/TimeRangesConfirm";
+
+const SETUP_STEP_NAMES: Record<number, string> = {
+  0: "welcome",
+  1: "select_type",
+  2: "establishment_details",
+  3: "acts_as_staff",
+  4: "upload_logo",
+  5: "booking_enabled",
+  6: "select_schedule_days",
+  7: "schedules_confirm",
+  8: "schedules_setup",
+  9: "time_ranges_confirm",
+  10: "final",
+};
 
 interface WizardProps {
   onFinish?: () => void;
@@ -62,7 +77,33 @@ export default function EstablishmentSetupWizard({
       : String(Date.now());
   }, []);
 
-  console.log("user: ", user);
+  const prevStepRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const prevStep = prevStepRef.current;
+    const stepName = SETUP_STEP_NAMES[step] ?? `step_${step}`;
+
+    if (prevStep !== null && step > prevStep) {
+      const completedStepName =
+        SETUP_STEP_NAMES[prevStep] ?? `step_${prevStep}`;
+      trackEvent(POSTHOG_EVENTS.SETUP_STEP_COMPLETED, {
+        step_index: prevStep,
+        step_name: completedStepName,
+        next_step_index: step,
+        next_step_name: stepName,
+        selected_type: selectedType ?? undefined,
+      });
+    }
+
+    if (prevStep !== step) {
+      trackEvent(POSTHOG_EVENTS.SETUP_STEP_VIEWED, {
+        step_index: step,
+        step_name: stepName,
+        selected_type: selectedType ?? undefined,
+      });
+      prevStepRef.current = step;
+    }
+  }, [step, selectedType]);
 
   return (
     <WizardProvider>

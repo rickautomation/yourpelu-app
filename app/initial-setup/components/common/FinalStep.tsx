@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiCheck, FiLoader } from "react-icons/fi";
+import { POSTHOG_EVENTS, trackEvent } from "@/app/lib/analytics";
 
 interface FinalStepProps {
   onFinish?: () => Promise<void> | void;
@@ -22,6 +23,8 @@ const FinalStep: React.FC<FinalStepProps> = ({ onFinish }) => {
       if (onFinish) {
         await onFinish();
       }
+
+      trackEvent(POSTHOG_EVENTS.SETUP_COMPLETED);
 
       // 2. Damos un pequeño respiro (150ms) para que React pinte el estado de carga
       setTimeout(() => {
